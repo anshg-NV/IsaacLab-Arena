@@ -9,8 +9,7 @@ import numpy as np
 import torch
 from typing import TYPE_CHECKING
 
-from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR, retrieve_file_path
-
+from isaaclab_arena_g1.g1_env.g1_urdf import get_g1_urdf_path
 from isaaclab_arena_g1.g1_env.mdp.actions.g1_decoupled_wbc_pink_action import G1DecoupledWBCPinkAction
 from isaaclab_arena_g1.g1_whole_body_controller.wbc_policy.g1_wbc_upperbody_ik.g1_wbc_upperbody_cumotion_controller import (  # noqa: E501
     G1WBCUpperbodyCuMotionController,
@@ -22,9 +21,6 @@ if TYPE_CHECKING:
     from isaaclab_arena_g1.g1_env.mdp.actions.g1_decoupled_wbc_cumotion_action_cfg import (
         G1DecoupledWBCCuMotionActionCfg,
     )
-
-# Same URDF the PINK path's robot model is built from, so both solvers see one robot.
-_G1_URDF_NUCLEUS_PATH = f"{ISAACLAB_NUCLEUS_DIR}/Arena/wbc_policy/robot_model/g1/g1_29dof_with_hand.urdf"
 
 
 class G1DecoupledWBCCuMotionAction(G1DecoupledWBCPinkAction):
@@ -60,7 +56,7 @@ class G1DecoupledWBCCuMotionAction(G1DecoupledWBCPinkAction):
             " honoured. Use the PINK action term for waist-in-IK configurations."
         )
 
-        urdf_path = retrieve_file_path(_G1_URDF_NUCLEUS_PATH, force_download=False)
+        urdf_path = get_g1_urdf_path()
         if self._physics_step_rnea:
             import hashlib
             from pathlib import Path

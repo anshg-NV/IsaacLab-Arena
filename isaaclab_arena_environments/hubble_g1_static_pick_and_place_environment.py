@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -349,6 +350,25 @@ class HubbleG1StaticPickAndPlaceEnvironment(ExampleEnvironmentBase):
         table.set_initial_pose(Pose(position_xyz=(0.0, 0.0, 0.0)))
         table_top_z = float(table.get_world_bounding_box().top_surface_z.item())
         task = self._make_task(pick_up_object, destination, background, table)
+        if getattr(args_cli, "narrow_apple_plate_placement", False):
+            from isaaclab_arena.utils.pose import PoseRange
+
+            assert _is_legacy_pair(pick_up_object.name, destination.name), (
+                "Narrow placement requires the Hubble apple and plate"
+            )
+            for obj in (pick_up_object, destination):
+                bounds = obj.get_initial_pose()
+                assert isinstance(bounds, PoseRange)
+                center_x, center_y = (
+                    (bounds.position_xyz_min[axis] + bounds.position_xyz_max[axis]) / 2 for axis in (0, 1)
+                )
+                obj.set_initial_pose(
+                    replace(
+                        bounds,
+                        position_xyz_min=(center_x - 0.01, center_y - 0.01, bounds.position_xyz_min[2]),
+                        position_xyz_max=(center_x + 0.01, center_y + 0.01, bounds.position_xyz_max[2]),
+                    )
+                )
 
         # The near table edge is 7.5 inches ahead of the rearmost heel in the recorded posture.
         # Lowest-motion tested reset: 0.730 m and bag roll/pitch (0.30079/0.91772 deg), yaw -90 deg.
@@ -496,6 +516,11 @@ class HubbleG1StaticPickAndPlaceEnvironment(ExampleEnvironmentBase):
     def add_cli_args(parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--object", type=str, default="apple_01_objaverse_robolab")
         parser.add_argument("--destination", type=str, default="clay_plates_hot3d_robolab")
+        parser.add_argument(
+            "--narrow_apple_plate_placement",
+            action="store_true",
+            help="Use a centered 2 cm by 2 cm reset region for each of the Hubble apple and plate.",
+        )
         parser.add_argument("--arm_control_mode", choices=("legacy_action_step", "physics_step_rnea"),
                             default="legacy_action_step", help="Opt-in 5 ms arm RNEA; no complete hardware-parity claim.")
         parser.add_argument("--rnea_urdf_sha256", type=str, default="",

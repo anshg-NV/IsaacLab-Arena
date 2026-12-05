@@ -12,6 +12,7 @@ from isaaclab_arena_g1.g1_env.g1_supplemental_info import (
     G1SupplementalInfoWaistLowerAndUpperBody,
     G1SupplementalInfoWaistUpperBody,
 )
+from isaaclab_arena_g1.g1_env.g1_urdf import get_g1_urdf_path
 from isaaclab_arena_g1.g1_env.robot_model import RobotModel
 
 
@@ -33,11 +34,10 @@ def instantiate_g1_robot_model(
 
     robot_model_config = {
         "asset_path": f"{ISAACLAB_NUCLEUS_DIR}/Arena/wbc_policy/robot_model/g1/",
-        "urdf_path": f"{ISAACLAB_NUCLEUS_DIR}/Arena/wbc_policy/robot_model/g1/g1_29dof_with_hand.urdf",
     }
 
     asset_path_local = retrieve_file_path(robot_model_config["asset_path"], force_download=False)
-    urdf_path_local = retrieve_file_path(robot_model_config["urdf_path"], force_download=False)
+    urdf_path_local = get_g1_urdf_path()
 
     assert waist_location in [
         "lower_body",
